@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Interactive Timeline & Family Tree of Religions and Sacred Texts</title>
-<link rel="stylesheet" href="styles.css?v=34">
+<link rel="stylesheet" href="styles.css?v=35">
 </head>
 <body>
 <header class="controls" aria-label="Timeline and diagram controls">
@@ -20,7 +20,7 @@
 <main class="workspace">
 <div id="diagramArea" class="main">
   <div id="stageWrap">
-    <svg id="branchAxis" role="img" aria-label="Tradition and region axis">
+    <svg id="branchAxis" role="img" aria-label="Historical group or region">
       <g id="branchLabels"></g>
     </svg>
     <svg id="stage" role="group" aria-label="Interactive time tree of religions and sacred texts">
@@ -46,13 +46,14 @@
       </div>
       <div id="nodeInfoContent"></div>
     </div>
+    <button id="showDetails" type="button" aria-controls="nodeInfo" hidden>Entry details</button>
   </div>
 </div>
 
 <div id="listView">
   <p id="listEmpty" hidden>No results. Try another search.</p>
   <table>
-    <thead><tr><th>Date</th><th>Name</th><th>Branch</th><th>Type</th><th>Notes</th></tr></thead>
+    <thead><tr><th>Date</th><th>Name</th><th>Historical group or region</th><th>Type</th><th>Notes</th></tr></thead>
     <tbody id="listBody"></tbody>
   </table>
 </div>
@@ -74,19 +75,20 @@
 <template id="help-guide">
   <div class="legrow"><span class="sample lineage"></span> historical continuity / descent</div>
   <div class="legrow"><span class="sample within"></span> tradition within / shared communion</div>
+  <div class="legrow"><span class="sample practice"></span> shared devotional practice</div>
   <div class="legrow"><span class="sample influence"></span> influence / shared milieu (not descent)</div>
   <div class="legrow"><span class="sample text"></span> scripture / textual relationship</div>
   <div class="legrow"><span class="sample event"></span> council / historical event context</div>
   <p><span class="selected-key">Cyan: selected</span> · <span class="related-key">Gold: related</span></p>
-  <p>Arrowheads mark the receiving box on continuity and text links. Tradition-within, influence and event links have no arrows. A tradition within a religion is not necessarily a separate sect.</p>
-  <p>Text links can mean translation, inclusion, collection or scriptural authority. Each connection has an explanation and a source in the selected box’s details. Dates increase from left to right; curves can bend around nearby boxes.</p>
-  <p>Select a box to highlight its connections. Select an empty area to clear the selection.</p>
+  <p>Arrows run from the first box to the second on continuity and text links. A text link can show translation, inclusion, collection, or scriptural authority. For inclusion, the details say which text contains the other.</p>
+  <p>Select a box to highlight its connections. On a touchscreen, tap the box and then tap “Entry details” to read the notes and sources. Select an empty area to clear the selection.</p>
 </template>
 
 <template id="help-about">
+  <p>The groups show historical settings and regions. Samaritanism and Judaism share ancient Israelite roots. The Druze faith arose in an Ismaili setting and has its own religious identity. The East and Southeast Asia group includes Cao Đài, which began in Vietnam.</p>
   <p>Connections were reviewed to avoid several common overstatements: dashed influence lines are not parent-child claims, council/event links are not institutional descent, the Church of the East is not drawn as a branch of Chalcedon, Oriental Orthodoxy is not drawn as descending from Chalcedonian Christianity, and debated Indus→Vedic or Zoroastrian→Yazidi direct-descent arrows are omitted. The Bábí and Bahá’í religions have their own branch because their historical roots in a Shiʿi environment do not make them Islamic denominations. This is intentionally broad rather than exhaustive. Many indigenous and oral religions have no recoverable “start date.”
   Labels such as “Hinduism,” “Gnosticism,” “Judaism,” “Christianity,” “Daoism,” and “Shintō” each cover internally diverse histories.
-  The time coordinate therefore represents a useful historical marker (earliest evidence, formative period, major institutional split, or text date) rather than a claim that a complete religion suddenly appeared in one year.</p>
+  The position of a box marks early evidence, a formative period, a split, or a text date. On the time axis, 1 CE follows 1 BCE.</p>
 </template>
 
 <template id="help-sources">
@@ -94,7 +96,7 @@
   <p>Some sources require a subscription. This diagram is a broad overview, not a complete history of every tradition.</p>
 </template>
 
-<script src="history.js?v=1"></script>
-<script src="script.js?v=36"></script>
+<script src="history.js?v=2"></script>
+<script src="script.js?v=37"></script>
 </body>
 </html>

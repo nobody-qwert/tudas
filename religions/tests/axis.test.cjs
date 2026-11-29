@@ -8,6 +8,15 @@ const script = fs.readFileSync(path.join(__dirname, '..', 'script.js'), 'utf8');
 const helper = script.slice(script.indexOf('function getBranchLabelFontSize('), script.indexOf('function updateBranchLabels('));
 const fontSize = vm.runInNewContext(`${helper};getBranchLabelFontSize`);
 
+test('Historical years have equal spacing across the BCE and CE boundary', () => {
+  const timeScale = script.slice(script.indexOf('const minYear='), script.indexOf('const layoutRows='));
+  const xFor = vm.runInNewContext(timeScale + ';xFor');
+  const step = xFor(2) - xFor(1);
+  for (const [first, last, years] of [[-2, -1, 1], [-1, 1, 1], [-50, 50, 99]]) {
+    assert.ok(Math.abs(xFor(last) - xFor(first) - years * step) < 1e-8);
+  }
+});
+
 test('Labels keep their usual size at 20% zoom and above', () => {
   for (const zoom of [0.2, 0.53, 1, 2.2]) {
     assert.equal(fontSize(zoom, 35, 835), 14);

@@ -2,22 +2,34 @@
 // A source supports the stated relationship, not a claim of a single founding year.
 globalThis.applyTimelineHistory = function (nodes, edges) {
   const sources = {
+    oral: ['Smithsonian National Museum of the American Indian — Storytelling and oral traditions', 'https://americanindian.si.edu/nk360/informational/storytelling-and-oral-traditions/1000'],
+    yazidi: ['Iranica — Yazidi religion and medieval history', 'https://www.iranicaonline.org/articles/yazidis/yazidis-i-general-1/'],
+    indus: ['Cambridge — Archaeological evidence for religion in the Indus Valley', 'https://www.cambridge.org/core/books/abs/origins-of-yoga-and-tantra/religion-in-the-early-states/E8691BE4CA3EF7E356990E9FA1A7F2B4'],
+    tenrikyo: ['Tenrikyō Church Headquarters — The life of Miki Nakayama', 'https://www.tenrikyo.or.jp/eng/word/word2/'],
+    mandaean: ['Iranica — Mandaean religion and its early written evidence', 'https://www.iranicaonline.org/articles/mandaeans/mandaeans-ii-the-mandaean-religion/'],
+    wicca: ['Cambridge — Gerald Gardner and the creation of Wicca', 'https://www.cambridge.org/core/elements/abs/gerald-gardner-and-the-creation-of-wicca/3A84FE399D63CEA37C363E1DEB380E75'],
     mesopotamia: ['Met Museum — Mesopotamian religion', 'https://www.metmuseum.org/-/media/files/learn/for-educators/publications-for-educators/art-of-the-ancient-near-east.pdf'],
     pyramid: ['UCL — Pyramid Texts', 'https://www.ucl.ac.uk/museums-static/digitalegypt/literature/religious/pyramid.html'],
+    pyramidEdition: ['James Allen — The Ancient Egyptian Pyramid Texts and their chronology', 'https://www.sbl-site.org/wp-content/uploads/2024/11/AncientEgyptianPyramid_Allen_SBL.pdf'],
     egypt: ['Met Museum — Ancient Egypt', 'https://resources.metmuseum.org/resources/metpublications/pdf/The_Art_of_Ancient_Egypt_A_Resource_for_Educators.pdf'],
     ugarit: ['Oxford — Ugaritic literary texts', 'https://academic.oup.com/british-academy-scholarship-online/book/14187/chapter-abstract/168042623'],
     israel: ['Yale — Origins of Israelite religion', 'https://oyc.yale.edu/religious-studies/rlst-145/lecture-2'],
+    merneptah: ['University of Chicago — The Merneptah inscription and early Israel', 'https://oi-idb-static.uchicago.edu/multimedia/82/oimp31.pdf'],
+    mesha: ['Louvre — The stele of Mesha', 'https://collections.louvre.fr/en/ark:/53355/cl010120339'],
     greek: ['Met Museum — Greek religion', 'https://www.metmuseum.org/essays/greek-gods-and-religious-practices'],
     roman: ['Met Museum — Roman religion', 'https://www.metmuseum.org/-/media/files/learn/for-educators/publications-for-educators/roman.pdf'],
     avesta: ['Iranica — Avesta: composition and transmission', 'https://www.iranicaonline.org/articles/avesta-holy-book/'],
+    avestaWriting: ['Iranica — Evidence for the written Avesta', 'https://www.iranicaonline.org/articles/iran-vi2-documentation/'],
     zoroaster: ['Iranica — Disputed dates of Zoroaster', 'https://www.iranicaonline.org/articles/zoroaster-iii-zoroaster-in-the-avesta/'],
     mani: ['Iranica — Manichaeism', 'https://www.iranicaonline.org/articles/manicheism-parent/manicheism-1-general-survey/'],
     temples: ['Israel Antiquities Authority — Historical timeline', 'https://www.deadseascrolls.org.il/learn-about-the-scrolls/historical-timeline'],
     torah: ['Yale — Formation of the Pentateuch', 'https://oyc.yale.edu/religious-studies/rlst-145/lecture-4'],
     canon: ['My Jewish Learning — Formation of the Jewish canon', 'https://www.myjewishlearning.com/article/creating-the-jewish-canon/'],
-    septuagint: ['Britannica — Septuagint', 'https://www.britannica.com/topic/Septuagint'],
+    septuagint: ['New English Translation of the Septuagint — Translations and works composed in Greek', 'https://ccat.sas.upenn.edu/nets/intro/text.html'],
     scrolls: ['Israel Museum — Dead Sea Scrolls', 'https://www.imj.org.il/en/wings/shrine-book/dead-sea-scrolls'],
     samaritans: ['Oxford — Samaritans', 'https://academic.oup.com/edited-volume/61673/chapter-abstract/548062125'],
+    samaritanText: ['Anderson and Giles — The Samaritan Pentateuch', 'https://www.sbl-site.org/wp-content/uploads/2024/11/SamaritanPentateuch_SBL_Anderson-Giles.pdf'],
+    samaritanOrigins: ['University of Edinburgh — The emergence of the Samaritan Pentateuch', 'https://www.research.ed.ac.uk/en/publications/the-emergence-of-the-samaritan-pentateuch/'],
     rabbinic: ['My Jewish Learning — Judaism after the Temple', 'https://www.myjewishlearning.com/article/judaism-after-the-temple/'],
     talmud: ['My Jewish Learning — Mishnah and the two Talmuds', 'https://www.myjewishlearning.com/article/talmud-101/'],
     karaite: ['Oxford — Karaite law and scriptural authority', 'https://academic.oup.com/book/3559/chapter-abstract/144827238'],
@@ -29,14 +41,17 @@ globalThis.applyTimelineHistory = function (nodes, edges) {
     christian: ['Harvard — Christian history', 'https://pluralism.org/christianity'],
     newtestament: ['Yale — New Testament history and literature', 'https://oyc.yale.edu/religious-studies/rlst-152'],
     gnostic: ['Cambridge — Nag Hammadi and the Gnosticism category', 'https://www.cambridge.org/core/books/nag-hammadi-codices-and-their-ancient-readers/christian-book-culture-new-philology-and-gnosticism/ADCD9900881B746F4E525692DC50C768'],
+    nagHammadi: ['Brill — Inventory of works and versions in the Nag Hammadi codices', 'https://scholarlyeditions.brill.com/cglo/'],
     athanasius: ['Harvard Theological Review — Athanasius and the canon', 'https://www.cambridge.org/core/journals/harvard-theological-review/article/abs/canon-formation-and-social-conflict-in-fourthcentury-egypt-athanasius-of-alexandrias-thirtyninth-festal-letter/32DE04D9904E7E77475FB529FA4B67BD'],
     councils: ['Oxford — Nicaea and later councils', 'https://academic.oup.com/book/11236'],
     eastern: ['World Council of Churches — Eastern Orthodox history', 'https://www.oikoumene.org/church-families/orthodox-churches-eastern'],
+    easternCatholic: ['Second Vatican Council — The Eastern Catholic churches', 'https://www.vatican.va/archive/hist_councils/ii_vatican_council/documents/vat-ii_decree_19641121_orientalium-ecclesiarum_en.html'],
     oriental: ['World Council of Churches — Oriental Orthodox churches', 'https://www.oikoumene.org/church-families/orthodox-churches-oriental'],
     ethiopia: ['World Council of Churches — Ethiopian church history', 'https://www.oikoumene.org/member-churches/ethiopian-orthodox-tewahedo-church'],
     geez: ['Ethiopian Orthodox Church — Biblical canon', 'https://www.ethiopianorthodox.org/english/canonical/books.html'],
     geeztranslation: ['Oxford — Ethiopic translations from the Septuagint', 'https://academic.oup.com/edited-volume/34470/chapter-abstract/292469774'],
     eastchurch: ['Iranica — East Syriac and Sasanian church history', 'https://www.iranicaonline.org/articles/armeno-iranian-relations-in-the-pre-islamic-period/'],
+    dadisho: ['Gorgias Encyclopedic Dictionary of the Syriac Heritage — Dadishoʿ and the synod of 424', 'https://gedsh.bethmardutho.org/Dadisho-I'],
     trent: ['Council of Trent — Fourth-session scripture decree', 'https://www.papalencyclicals.net/councils/trent/fourth-session.htm'],
     westminster: ['Westminster Confession — Canon and Apocrypha', 'https://www.rpcga.org/westminster-confession-of-1647/'],
     baptists: ['Oxford — Separatists and Baptists', 'https://academic.oup.com/book/36889/chapter-abstract/322118234'],
@@ -49,11 +64,14 @@ globalThis.applyTimelineHistory = function (nodes, edges) {
     russell: ['Britannica — Charles Taze Russell', 'https://www.britannica.com/biography/Charles-Taze-Russell'],
     pentecostal: ['World Council of Churches — Pentecostal history', 'https://www.oikoumene.org/church-families/pentecostal-churches'],
     islam: ['Harvard — Islamic history', 'https://pluralism.org/islam'],
+    sunna: ['Oxford Bibliographies — The sunna in Islamic tradition', 'https://academic.oup.com/reference/62361/reference-article-abstract/554566217'],
+    quranText: ['Marijn van Putten — Manuscript evidence for the early written Qur’an', 'https://doi.org/10.1017/S0041977X19000338'],
+    quranReadings: ['Shady Hekmat Nasser — The selection of Qur’anic readings', 'https://scholar.harvard.edu/files/shadynasser/files/8_nasser_the_canonizations_of_the_quran_political_decrees_or_community_practices.pdf'],
     lateantique: ['Cambridge — The Qur’an in its late-antique setting', 'https://www.cambridge.org/core/books/early-quran-in-mecca/introduction/CDEF78DDDBA7201ECAF580A8F0A27FA4'],
     kharijites: ['Iranica — Kharijite origins', 'https://www.iranicaonline.org/articles/kharijites-in-persia/'],
     ibadi: ['Oxford — Origins of Ibadi Islam', 'https://academic.oup.com/book/11314/chapter-abstract/159908889'],
     shia: ['Iranica — Shiʿite doctrine', 'https://www.iranicaonline.org/articles/shiite-doctrine/'],
-    ismaili: ['Iranica — Ismaili history', 'https://www.iranicaonline.org/articles/ismailism-iii-ismaili-history/'],
+    ismaili: ['Iranica — Ismaili history', 'https://www.iranicaonline.org/articles/ismailism/iii-ismaili-history/'],
     twelver: ['Iranica — Occultation', 'https://www.iranicaonline.org/articles/gayba/'],
     hadith: ['Britannica — Hadith', 'https://www.britannica.com/topic/Hadith'],
     sufi: ['Harvard — Sufism is not a separate sect', 'https://pluralism.org/sufism'],
@@ -61,16 +79,20 @@ globalThis.applyTimelineHistory = function (nodes, edges) {
     shaykhi: ['Iranica — Formation of Shaykhism', 'https://www.iranicaonline.org/articles/shaykhism/'],
     babi: ['Iranica — Bábí movement', 'https://www.iranicaonline.org/articles/babism-index/babism-i-the-babi-movement/'],
     bahai: ['Iranica — Bahá’í history', 'https://www.iranicaonline.org/articles/bahaism-index/bahaism-i/'],
-    ahmadiyya: ['Ahmadiyya Muslim Community — History', 'https://www.alislam.org/ahmadiyya-muslim-community/'],
+    ahmadiyya: ['Yohanan Friedmann — The Ahmadiyya movement and the debate over prophethood', 'https://academic.oup.com/reference/62361/reference-article-abstract/554577204'],
+    ahmadiProphethood: ['Ahmadiyya Muslim Community — Muhammad and prophethood', 'https://www.alislam.org/book/love-muhammad-khatam-un-nabiyyin/'],
+    lahore: ['Lahore Ahmadiyya Society — Statement of belief', 'https://la-society.org/'],
     hindu: ['Harvard — Hindu traditions and texts', 'https://pluralism.org/hinduism'],
     upanishads: ['Internet Encyclopedia of Philosophy — Upanishads', 'https://iep.utm.edu/upanisad/'],
     sramana: ['Cambridge — Buddhist and Jain ascetic traditions', 'https://assets.cambridge.org/97811070/33931/excerpt/9781107033931_excerpt.pdf'],
     theravada: ['Springer — Formation of Theravāda identity', 'https://link.springer.com/article/10.1007/s41682-022-00137-w'],
-    pali: ['Pali Text Society — Canon and oral transmission', 'https://palitextsociety.org/wp-content/uploads/2024/07/PTS-List-of-Issues-from-July-2024.pdf'],
+    pali: ['Pali Text Society — The canon in oral and written transmission', 'https://palitextsociety.org/the-pali-language-and-literature/'],
     buddhist: ['Harvard — Buddhist history and transmission', 'https://pluralism.org/buddhism'],
     tantra: ['British Museum — Tantra', 'https://www.britishmuseum.org/exhibitions/tantra-enlightenment-revolution'],
+    pancaratra: ['French Institute of Pondicherry — Three early Vaiṣṇava Pāñcarātra texts', 'https://ifpindia.org/bookstore/ci129/'],
     advaita: ['Stanford — Śaṅkara and Advaita', 'https://plato.stanford.edu/entries/shankara/'],
     bhakti: ['Oxford — Tamil devotional traditions', 'https://academic.oup.com/reference/62357/reference-article-abstract/554509203'],
+    goddessBhakti: ['Oxford Bibliographies — Goddess worship and bhakti', 'https://academic.oup.com/reference/62357/reference-article-abstract/554517067'],
     nanak: ['Harvard — Guru Nanak', 'https://www.pluralism.org/files/pluralism/files/guru_nanak.pdf'],
     sikh: ['Harvard — Sikh history and scripture', 'https://pluralism.org/sikhism'],
     aryasamaj: ['Britannica — Arya Samaj', 'https://www.britannica.com/topic/Arya-Samaj'],
@@ -80,14 +102,54 @@ globalThis.applyTimelineHistory = function (nodes, edges) {
     daoism: ['Harvard — Religious Daoism', 'https://pluralism.org/daoism'],
     korea: ['Met Museum — Buddhism in Korea and Japan', 'https://resources.metmuseum.org/resources/metpublications/pdf/The_Arts_of_Korea_A_Resource_for_Educators.pdf'],
     shinto: ['Harvard — Shintō and Buddhist interaction', 'https://pluralism.org/shinto'],
+    chronicles: ['Kokugakuin University — The Kojiki and Nihon Shoki chronicles', 'https://jmapps.ne.jp/kokugakuin/det.html?data_id=78816'],
     caodai: ['University of Hawai‘i Press — Cao Đài history and religious sources', 'https://academic.oup.com/hawaii-scholarship-online/book/15414'],
     rastafari: ['Oxford — African-Jamaican Christian roots of Rastafari', 'https://academic.oup.com/book/7570/chapter-abstract/152568126'],
+    ethiopianJamaica: ['World Council of Churches — The Ethiopian Orthodox Church in Jamaica, page 37 of the PDF', 'https://www.oikoumene.org/sites/default/files/Document/mf090.pdf#page=37'],
     uu: ['Unitarian Universalist Association — History', 'https://www.uua.org/beliefs/who-we-are/history'],
     gilgamesh: ['Met Museum — Sumerian and Akkadian Gilgamesh texts', 'https://www.metmuseum.org/essays/gilgamesh'],
     zohar: ['Cambridge — Formation of the Zoharic canon', 'https://www.cambridge.org/core/books/abs/zohar-reception-and-impact/formation-of-the-zoharic-canon/7DDD1FF048FD256750CF3B546E1FEABA']
   };
   const byId = new Map(nodes.map(node => [node.id, node]));
   const revise = (id, changes) => Object.assign(byId.get(id), changes);
+  const entrySources = {
+    oral: ['oral'],
+    yazidi: ['yazidi'],
+    indus: ['indus'],
+    tenrikyo: ['tenrikyo'],
+    mandaean: ['mandaean'],
+    wicca: ['wicca'],
+    pyramid: ['pyramid', 'pyramidEdition'],
+    israelite: ['merneptah', 'mesha'],
+    sampent: ['samaritanText', 'samaritanOrigins'],
+    dss: ['scrolls'],
+    septuagint: ['septuagint'],
+    nhworks: ['nagHammadi'],
+    ntcanon: ['athanasius', 'geez'],
+    catholic: ['easternCatholic'],
+    eastorth: ['eastern'],
+    eastchurch: ['eastchurch', 'dadisho'],
+    bom: ['bom'],
+    lds: ['lds'],
+    sunni: ['sunna'],
+    quran: ['quranText', 'quranReadings'],
+    twelver: ['twelver'],
+    ahmadiyya: ['ahmadiProphethood', 'lahore', 'ahmadiyya'],
+    palicanon: ['pali'],
+    bhakti: ['bhakti', 'goddessBhakti'],
+    shinto: ['chronicles'],
+    caodai: ['caodai']
+  };
+  for (const [id, citations] of Object.entries(entrySources)) revise(id, {sources: citations});
+  revise('israelite', {
+    dateBasis: 'Around 1200 BCE, the Merneptah inscription names the people of Israel. The ninth-century BCE Mesha inscription mentions vessels of Yahweh at Nebo. The date when this worship began remains uncertain.'
+  });
+  revise('sampent', {
+    dateBasis: 'Scholars differ on which readings first distinguish the Samaritan Torah. Some date them as late as the early first century CE.'
+  });
+  revise('shinto', {
+    dateBasis: 'The box sits near 700 CE to mark the period of the two chronicles. Kami worship has older roots.'
+  });
   revise('shaykhi', {
     year: 1826, shortDate: 'Early 19th century',
     date: 'Early 19th century; distinct school in the 1820s',
@@ -103,11 +165,11 @@ globalThis.applyTimelineHistory = function (nodes, edges) {
     sources: ['orthodoxy']
   });
   revise('avesta', {
-    name: 'Avesta — Sasanian compilation', year: 350, shortDate: 'Sasanian compilation, c. 4th c. CE',
+    name: 'Avesta — Sasanian compilation', year: 350, shortDate: 'Sasanian compilation, date disputed',
     date: 'Ancient oral texts; written compilation in the Sasanian era',
     dateBasis: 'The c. 350 CE position marks a proposed 4th-century written compilation. It does not date the composition of the Gāthās or other ancient Avestan texts.',
     desc: 'The Avesta preserves texts from several periods, including the older Gāthās and younger Avestan works. Oral transmission came first. The surviving written tradition derives from Sasanian compilation, with later losses and manuscript transmission.',
-    sources: ['avesta']
+    sources: ['avesta', 'avestaWriting']
   });
   revise('zoro', {sources: ['zoroaster'], dateBasis: 'The c. 1000 BCE position is a schematic marker. Scholarly dates differ by several centuries.'});
   revise('baptist', {
@@ -122,16 +184,16 @@ globalThis.applyTimelineHistory = function (nodes, edges) {
   edges.push({source: 'earlychrist', target: 'chalcedon', type: 'lineage'});
   edges.push({source: 'reformation', target: 'englishdissent', type: 'lineage'});
   edges.push({source: 'englishdissent', target: 'baptist', type: 'lineage'});
+  edges.push({source: 'vaishnava', target: 'tantra', type: 'text'});
 
-  // Membership and devotional practice do not mean institutional separation.
-  const within = new Set(['islam|sufi', 'vaishnava|bhakti', 'shaiva|bhakti', 'rabbinic|kabbalah', 'oriental|ethiopian', 'brahmanical|advaita']);
+  const within = new Set(['islam|sufi', 'rabbinic|kabbalah', 'oriental|ethiopian', 'brahmanical|advaita']);
   edges.forEach(edge => { if (within.has(`${edge.source}|${edge.target}`)) edge.type = 'within'; });
 
   // Short labels retain uncertainty and identify milestones. Never use the plot
   // coordinate as a replacement for historical date text.
   const shortDates = {
     oral: 'Prehistoric roots; ongoing', sumer: 'Written evidence c. 3200 BCE', egypt: 'c. 3100 BCE; older roots',
-    pyramid: 'c. 2400–2300 BCE', akkad: '3rd–1st millennia BCE', gilgamesh: 'Old Babylonian text, c. 1800 BCE',
+    pyramid: 'First inscriptions, c. 2350 BCE', akkad: '3rd–1st millennia BCE', gilgamesh: 'Old Babylonian text, c. 1800 BCE',
     bookdead: 'From c. 1550 BCE', canaan: 'Texts c. 1400–1200 BCE', baal: 'c. 14th–13th c. BCE',
     greek: 'c. 800 BCE; older roots', homer: 'c. 8th century BCE', roman: 'c. 500 BCE; older roots',
     indoiranian: '2nd millennium BCE; reconstructed', zoro: 'Date disputed; c. 1000 BCE marker', gathas: 'c. 1000 BCE; dating disputed',
@@ -139,24 +201,24 @@ globalThis.applyTimelineHistory = function (nodes, edges) {
     israelite: 'Iron Age, c. 1200 BCE onward', firsttemple: 'Temple period, c. 10th–6th c. BCE',
     torah: 'Formation over centuries', secondtemple: 'c. 515 BCE–70 CE', tanakh: 'Canon formed over centuries',
     septuagint: 'Translations from c. 250 BCE', dss: '3rd c. BCE–1st c. CE', samaritan: 'Gradual distinction, 2nd–1st c. BCE',
-    sampent: 'Distinct form, c. 2nd–1st c. BCE', rabbinic: 'Formation after 70 CE; older roots', mishnah: 'c. 200 CE',
+    sampent: 'Disputed, c. 2nd–1st c. BCE', rabbinic: 'Formation after 70 CE; older roots', mishnah: 'c. 200 CE',
     jtalmud: 'c. 4th–5th century CE', btalmud: 'Main redaction, c. 5th–6th c. CE', karaite: 'c. 8th–9th century CE',
     kabbalah: 'Medieval forms, 12th–13th c.', hasidic: '18th century', reformjud: 'Early 19th century',
     conservativejud: '19th century; JTS founded 1886', reconstruction: '1922 synagogue; movement later',
     earlychrist: '1st century CE', paul: 'c. 50s CE onward', gospels: 'c. 70–100 CE', gnostic: 'Especially 2nd–3rd centuries CE',
-    nhworks: 'Works 2nd–3rd c.; codices 4th c.', nicaea: 'Council, 325 CE', aksum: '4th century CE', ntcanon: 'Athanasius’s list, 367 CE',
+    nhworks: 'Many works 2nd–3rd c., codices 4th c.', nicaea: 'Council, 325 CE', aksum: '4th century CE', ntcanon: 'Athanasius’s list, 367 CE',
     chalcedon: 'Chalcedon accepted, 451 CE', oriental: 'Separation after 451 CE', ethiopian: '4th-c. roots; identity after 451',
-    geezbible: 'Translations from late antiquity', eastchurch: 'Synod 410; autonomy 424 CE', eastorth: '1054: separation marker', catholic: '1054: separation marker',
+    geezbible: 'Translations from late antiquity', eastchurch: 'Synods of 410 and 424 CE', eastorth: '1054: separation marker', catholic: '1054: separation marker',
     reformation: 'From 1517 CE', lutheran: '1520s', reformed: '1520s–1530s', anabaptist: 'From 1525', anglican: '16th century; 1534 legal break',
     trent: 'Canon decree, 1546 CE', protbible: '1647 confession; practice varied', baptist: '1609 / 1630s beginnings', quaker: 'Mid-17th century', methodist: '18th century',
-    lds: 'Church organized 1830', bom: 'Published March 1830', miller: '1830s–1840s', sda: 'Organized 1863', biblestudents: '1870s', jw: 'Name adopted 1931; older roots',
+    lds: 'Church organized April 1830', bom: 'Published March 1830', miller: '1830s–1840s', sda: 'Organized 1863', biblestudents: '1870s', jw: 'Name adopted 1931; older roots',
     pentecostal: 'Early 20th c.; Azusa Street 1906', islam: 'Revelations c. 610; Medina 622', quran: 'Revelations c. 610–632', kharijite: 'From the First Fitna, 7th c.',
     shia: 'Earlier roots; Karbala 680', sunni: 'Identity develops, 7th–9th c.', ibadi: 'Late 7th–8th century', sufi: 'From 8th c.; orders later', ismaili: 'Succession dispute, 765 CE',
-    twelver: 'Occultation from 874 CE', hadith: 'Major collections, 9th c.', druze: 'Early 11th century', babi: 'Founded 1844', bahai: 'Declaration 1863; Bábí roots', ahmadiyya: 'Founded 1889',
+    twelver: 'Occultation in Twelver belief, 874', hadith: 'Major collections, 9th c.', druze: 'Early 11th century', babi: 'Founded 1844', bahai: 'Declaration 1863; Bábí roots', ahmadiyya: 'Founded 1889',
     indus: 'c. 2600–1900 BCE; uncertain', vedic: 'c. 1500–500 BCE', rigveda: 'Core c. 1500–1200 BCE; debated', brahmanical: '1st millennium BCE onward',
     upanishads: 'Old layers, c. 7th–4th c. BCE', sramana: 'c. 6th–5th centuries BCE', jain: 'Mahavira c. 6th–5th c. BCE', buddha: '5th c. BCE; chronology debated',
     ramayana: 'Late 1st millennium BCE–early CE', mahabharata: 'Composition c. 400 BCE–400 CE', gita: 'c. 2nd c. BCE–2nd c. CE', theravada: 'Sri Lankan roots, c. 3rd c. BCE',
-    palicanon: 'Written c. 1st c. BCE; older orally', mahayana: 'c. 1st c. BCE–1st c. CE', vaishnava: 'Early CE formations; older roots', shaiva: 'Early CE formations; older roots',
+    palicanon: 'First writing, 1st c. BCE by tradition', mahayana: 'c. 1st c. BCE–1st c. CE', vaishnava: 'Early CE formations; older roots', shaiva: 'Early CE formations; older roots',
     shakta: 'Mid-1st millennium CE; older roots', puranas: 'Major layers, c. 3rd–10th c. CE', tantra: 'Mid-1st millennium CE onward', vajra: 'c. 6th–8th c. CE onward',
     advaita: 'Śaṅkara, c. 8th c.; older roots', bhakti: 'Regional movements from c. 6th c.', sikh: 'Community forms c. 1500', adigranth: 'Compiled 1604', gurugranth: 'Authority as Guru, 1708',
     aryasamaj: 'Founded 1875', iskcon: 'Institution founded 1966', shang: 'Oracle bones c. 1250–1046 BCE', zhou: 'From c. 1046 BCE', confucius: 'Confucius, 551–479 BCE',
@@ -188,7 +250,7 @@ globalThis.applyTimelineHistory = function (nodes, edges) {
     'secondtemple|tanakh': ['Jewish communities preserved and collected scriptures; the canon’s limits developed gradually.', 'canon'],
     'torah|tanakh': ['Textual inclusion: the Torah forms the first division of the Tanakh.', 'canon'],
     'tanakh|septuagint': ['Translation of Hebrew Jewish scriptures into Greek began before the Tanakh canon was fully fixed.', 'septuagint'],
-    'secondtemple|septuagint': ['Greek-speaking Jewish communities produced and used these translations.', 'septuagint'],
+    'secondtemple|septuagint': ['Greek-speaking Jewish communities translated scripture and composed other books in Greek. Both kinds of work appear in the Septuagint.', 'septuagint'],
     'secondtemple|dss': ['These manuscripts preserve scripture and other writings from Second Temple Jewish communities.', 'scrolls'],
     'israelite|samaritan': ['Samaritan and Judean traditions share Israelite roots; their separation was gradual.', 'samaritans'],
     'secondtemple|rabbinic': ['Rabbinic Judaism developed from Second Temple Jewish traditions, especially after the Temple’s destruction.', 'rabbinic'],
@@ -214,7 +276,7 @@ globalThis.applyTimelineHistory = function (nodes, edges) {
     'septuagint|earlychrist': ['Early Christians used Greek Jewish scriptures in teaching and interpretation.', 'septuagint'],
     'nicaea|chalcedon': ['Event context: Chalcedon received and interpreted the earlier Nicene teaching.', 'councils'],
     'chalcedon|eastorth': ['Eastern churches continued the Chalcedonian tradition; separation from Rome developed over centuries.', 'eastern'],
-    'chalcedon|catholic': ['Western churches continued the Chalcedonian tradition; 1054 is not the start of the Roman church.', 'eastern'],
+    'chalcedon|catholic': ['The Latin Church continued the Chalcedonian tradition in the West. Its separation from the Eastern Orthodox churches developed over centuries.', 'eastern', 'easternCatholic'],
     'aksum|ethiopian': ['Continuity of the Ethiopian church from Aksum; this does not mark a new foundation in 500.', 'ethiopia'],
     'oriental|ethiopian': ['The Ethiopian church belongs to the Oriental Orthodox family; this is shared communion, not a new founding.', 'ethiopia'],
     'aksum|geezbible': ['Ethiopian Christian communities developed and preserved a Geʿez biblical tradition over many centuries.', 'ethiopia', 'geez'],
@@ -236,10 +298,10 @@ globalThis.applyTimelineHistory = function (nodes, edges) {
     'methodist|pentecostal': ['Wesleyan Holiness and revival traditions contributed to Pentecostalism, alongside other streams.', 'pentecostal'],
     'lds|bom': ['Scriptural authority: the movement uses the Book of Mormon. Publication in March preceded church organization in April 1830.', 'bom', 'lds'],
     'rabbinic|islam': ['Jewish communities and traditions formed part of Islam’s late-antique setting; this is not denominational descent.', 'lateantique'],
-    'islam|quran': ['Islam’s scripture preserves revelations proclaimed by Muhammad; collection and standardization followed.', 'islam'],
+    'islam|quran': ['Muslims understand the Qur’an as revelation to Muhammad. The written consonantal text took a standard form in the first Islamic century.', 'quranText', 'islam'],
     'islam|kharijite': ['The first Kharijite currents arose from disputes over arbitration during the First Fitna.', 'kharijites'],
     'islam|shia': ['Shiʿi communities developed around the authority of Ali and his successors; identity formed gradually.', 'shia'],
-    'islam|sunni': ['Sunni identity developed within early Muslim communities through teaching, law and transmission of the sunna.', 'islam', 'hadith'],
+    'islam|sunni': ['Sunni identity developed through teaching, law, and transmission of the Prophet Muhammad’s example, the sunna.', 'sunna', 'hadith'],
     'kharijite|ibadi': ['Ibadis share roots with early Muhakkima currents but reject identification with later extreme Kharijite groups.', 'ibadi'],
     'islam|sufi': ['Sufi practice exists within Sunni and Shiʿi Islam. It is not a third sect or one institutional split.', 'sufi'],
     'shia|ismaili': ['Succession disputes after Jaʿfar al-Sadiq’s death in 765 contributed to Ismaili lineages.', 'ismaili'],
@@ -249,7 +311,7 @@ globalThis.applyTimelineHistory = function (nodes, edges) {
     'twelver|shaykhi': ['Shaykhism formed as a distinct school of Twelver Shiʿi interpretation in the early 19th century.', 'shaykhi'],
     'shaykhi|babi': ['Some early Bábís came from Shaykhi circles. Their later religious claims broke with that setting.', 'shaykhi', 'babi'],
     'babi|bahai': ['Bahá’u’lláh and his early followers came from the Bábí movement; the Bahá’í Faith became independent.', 'bahai'],
-    'islam|ahmadiyya': ['Ahmadiyya arose as an Islamic revival movement with distinctive claims about Mirza Ghulam Ahmad.', 'ahmadiyya'],
+    'islam|ahmadiyya': ['Ahmadiyya arose as an Islamic revival movement. Its two main branches differ in how they understand the status of Mirza Ghulam Ahmad.', 'ahmadiyya', 'lahore'],
     'indoiranian|vedic': ['Vedic and Iranian language and ritual show a reconstructed common Indo-Iranian background.', 'zoroaster'],
     'vedic|rigveda': ['The hymns preserve an early Vedic poetic and ritual tradition transmitted orally.', 'hindu'],
     'vedic|brahmanical': ['Later Brahmanical traditions developed Vedic ritual, teaching and social practices.', 'hindu'],
@@ -267,11 +329,12 @@ globalThis.applyTimelineHistory = function (nodes, edges) {
     'brahmanical|puranas': ['These evolving textual collections transmit myths, rituals and teachings across Hindu traditions.', 'hindu'],
     'shaiva|tantra': ['Scriptural production and use: Shaiva traditions preserve many Tantras and Āgamas.', 'tantra'],
     'shakta|tantra': ['Scriptural production and use: Shakta traditions preserve goddess-centered Tantras.', 'tantra'],
+    'vaishnava|tantra': ['Vaiṣṇava Pāñcarātra traditions preserve tantric scriptures that teach ritual and worship of Vishnu.', 'pancaratra'],
     'mahayana|vajra': ['Tantric Buddhist practices developed within Mahāyāna traditions rather than replacing them.', 'buddhist', 'tantra'],
     'upanishads|advaita': ['Scriptural interpretation: Advaita develops nondual readings of the Upanishads.', 'advaita'],
     'gita|advaita': ['Scriptural interpretation: Śaṅkara and later Advaitins commented on the Bhagavad Gita.', 'advaita'],
-    'vaishnava|bhakti': ['Vishnu-centered devotion is one stream of Bhakti; Bhakti is not a separate successor denomination.', 'bhakti'],
-    'shaiva|bhakti': ['Shiva-centered devotion is one stream of Bhakti; Bhakti is not a separate successor denomination.', 'bhakti'],
+    'vaishnava|bhakti': ['Vaiṣṇava forms of bhakti center on devotion to Vishnu. Tamil poet-saints expressed this devotion in songs and hymns.', 'bhakti'],
+    'shaiva|bhakti': ['Śaiva forms of bhakti center on devotion to Shiva. Tamil poet-saints expressed this devotion in songs and hymns.', 'bhakti'],
     'sufi|sikh': ['Sufi devotion formed part of Nanak’s regional setting; Sikhism developed an independent path.', 'nanak'],
     'bhakti|sikh': ['Indic devotional teaching formed part of Nanak’s regional setting; this is not institutional descent.', 'nanak'],
     'sikh|adigranth': ['Compilation: Guru Arjan assembled the Ādi Granth in 1604.', 'sikh'],
@@ -297,10 +360,10 @@ globalThis.applyTimelineHistory = function (nodes, edges) {
     'religdao|caodai': ['Cao Đài draws on Daoist religious traditions.', 'caodai'],
     'chinabuddh|caodai': ['East Asian Buddhist teachings are among the sources used by Cao Đài.', 'caodai'],
     'catholic|caodai': ['Christian ideas and forms contributed to Cao Đài; this is not descent from the Catholic Church.', 'caodai'],
-    'ethiopian|rastafari': ['Ethiopian imperial and biblical symbolism shaped Rastafari, not institutional descent from this church.', 'rastafari'],
+    'ethiopian|rastafari': ['Haile Selassie’s coronation in 1930 inspired early Rastafari. The Ethiopian Orthodox Church established a presence in Jamaica in 1970. Some Rastafari later associated with the church because of its ties to Ethiopia and the emperor.', 'rastafari', 'ethiopianJamaica'],
     'baptist|rastafari': ['Native Baptist and Revival traditions contributed to Rastafari’s African-Jamaican Christian setting.', 'rastafari'],
     'reformation|uu': ['Unitarian and Universalist Christian traditions are historical roots of the later pluralist association.', 'uu'],
-    'earlychrist|eastchurch': ['East Syriac churches developed in the Sasanian world; their autonomy predates the Chalcedonian division.', 'eastchurch'],
+    'earlychrist|eastchurch': ['East Syriac churches held their own synods in the Sasanian Empire in 410 and 424, before the Council of Chalcedon.', 'eastchurch', 'dadisho'],
     'earlychrist|mani': ['Mani grew up in a Jewish-Christian baptist setting and adapted Christian ideas.', 'mani'],
     'buddha|mani': ['Manichaeism engaged Buddhist ideas and terminology; this influence was more limited than its Christian background.', 'mani'],
     'japanbuddh|shinto': ['Buddhist and kami traditions interacted for centuries; neither is simply descended from the other.', 'shinto'],

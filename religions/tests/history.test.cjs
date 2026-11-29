@@ -40,6 +40,11 @@ test('Every connection has a specific explanation and a source', () => {
   }
 });
 
+test('Every entry has a citation or a connection with a citation', () => {
+  const connected = new Set(edges.flatMap(item => [item.source, item.target]));
+  for (const node of nodes) assert.ok(node.sources?.length || connected.has(node.id), node.id);
+});
+
 test('Short dates preserve uncertainty and distinguish milestones', () => {
   for (const node of nodes) assert.ok(node.shortDate, node.id);
   assert.match(byId.get('zoro').shortDate, /disputed/);
@@ -73,12 +78,26 @@ test('Christian continuity does not depend on event links', () => {
   assert.equal(edge('nicaea', 'chalcedon').type, 'event');
 });
 
-test('Traditions within religions are not classified as splits', () => {
-  for (const [a, b] of [['islam', 'sufi'], ['vaishnava', 'bhakti'], ['shaiva', 'bhakti'], ['rabbinic', 'kabbalah'], ['oriental', 'ethiopian']]) {
+test('Membership and shared devotional practices use different relationships', () => {
+  for (const [a, b] of [['islam', 'sufi'], ['rabbinic', 'kabbalah'], ['oriental', 'ethiopian']]) {
     assert.equal(edge(a, b).type, 'within');
   }
+  for (const tradition of ['vaishnava', 'shaiva']) assert.equal(edge(tradition, 'bhakti').type, 'practice');
   assert.match(edge('islam', 'sufi').label, /not a third sect/);
   assert.equal(edge('earlychrist', 'gnostic').type, 'influence');
+});
+
+test('The reader sees textual inclusion from either end of the connection', () => {
+  const labels = script.slice(script.indexOf('const relationLabels='), script.indexOf('function connectionTitle('));
+  const kind = vm.runInNewContext(labels + ';relationKind');
+  for (const [source, target, outgoing, incoming] of [
+    ['torah', 'tanakh', 'Is part of', 'Contains'],
+    ['gathas', 'avesta', 'Is part of', 'Contains'],
+    ['mahabharata', 'gita', 'Contains', 'Is part of']
+  ]) {
+    assert.equal(kind(edge(source, target), true), outgoing);
+    assert.equal(kind(edge(source, target), false), incoming);
+  }
 });
 
 test('Baptist origins distinguish General and Particular histories', () => {
