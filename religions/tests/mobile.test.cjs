@@ -19,7 +19,7 @@ function setup(mobile, landscape, listActive = false) {
     addEventListener(event, handler) { this[event] = handler; }
   });
   const context = vm.createContext({
-    mobileView: { matches: mobile }, landscapeView: { matches: landscape },
+    mobileView: { matches: mobile }, landscapeView: { matches: landscape }, searchResults,
     touchDetailsOpen: false, showDetails: button(), closeInfo: button(),
     listView: { classList: { contains: () => listActive } },
     selectedId: 'previous', map: new Map([['previous', {}], ['box', {}]]),
@@ -27,7 +27,8 @@ function setup(mobile, landscape, listActive = false) {
     nodeInfoContent: { scrollTop: 50 },
     helpPanel: { hidden: true, contains: () => false },
     document: { activeElement: input, querySelector: () => ({ contains: element => element === input }), getElementById: () => searchResults },
-    closeHelp() {}, updateFilters: () => calls.updates++, renderNodeInfo: () => calls.renders++,
+    closeHelp() {}, revealCard() {}, setCardTabStop: id => calls.tabStop = id,
+    applySelectionFocus: () => calls.updates++, renderNodeInfo: () => calls.renders++,
     setListView: on => { listActive = on; calls.list.push(on); },
     resizeView: () => calls.resizes++, requestAnimationFrame: callback => callback()
   });
@@ -41,6 +42,8 @@ test('Mobile taps update highlights without opening details in either orientatio
     app.run("selectNode('box')");
     assert.equal(app.context.selectedId, 'box');
     assert.equal(app.calls.updates, 1);
+    assert.equal(app.calls.tabStop, 'box');
+    assert.equal(app.searchResults.hidden, true);
     assert.equal(app.hidden(), true);
     assert.equal(app.context.showDetails.hidden, false);
   }
@@ -70,12 +73,12 @@ test('Desktop selection still opens details', () => {
   assert.equal(app.context.nodeInfoContent.scrollTop, 0);
 });
 
-test('Mobile landscape leaves list view and closes search before resizing', () => {
+test('Landscape keeps the list, search and focus available during rotation', () => {
   const app = setup(true, true, true);
   app.run('syncMobileMode()');
-  assert.deepEqual(app.calls.list, [false]);
-  assert.equal(app.calls.blurred, 1);
-  assert.equal(app.searchResults.hidden, true);
+  assert.deepEqual(app.calls.list, []);
+  assert.equal(app.calls.blurred, 0);
+  assert.equal(app.searchResults.hidden, false);
   assert.equal(app.hidden(), true);
   assert.equal(app.context.selectedId, 'previous');
   assert.equal(app.calls.resizes, 1);

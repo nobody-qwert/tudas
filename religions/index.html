@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Interactive Timeline & Family Tree of Religions and Sacred Texts</title>
-<link rel="stylesheet" href="styles.css?v=35">
+<link rel="stylesheet" href="styles.css?v=36">
 </head>
 <body>
 <header class="controls" aria-label="Timeline and diagram controls">
@@ -12,9 +12,16 @@
   <div class="search-control">
     <label for="search" class="sr-only">Search</label>
     <input id="search" type="search" placeholder="Search names or texts…" aria-controls="searchResults" autocomplete="off">
+    <button id="clearSearch" type="button" aria-label="Clear search" hidden>×</button>
     <div id="searchResults" hidden aria-label="Search results"></div>
   </div>
   <button id="toggleList" type="button" aria-pressed="false" aria-controls="listView">List view</button>
+  <div id="viewControls" role="group" aria-label="Diagram view">
+    <button id="zoomOut" type="button" aria-label="Zoom out">−</button>
+    <button id="zoomIn" type="button" aria-label="Zoom in">+</button>
+    <button id="overview" type="button">Overview</button>
+    <button id="resetView" type="button">Reset view</button>
+  </div>
 </header>
 
 <main class="workspace">
@@ -23,7 +30,7 @@
     <svg id="branchAxis" role="img" aria-label="Historical group or region">
       <g id="branchLabels"></g>
     </svg>
-    <svg id="stage" role="group" aria-label="Interactive time tree of religions and sacred texts">
+    <svg id="stage" role="group" aria-label="Interactive time tree of religions and sacred texts" aria-describedby="diagramKeys">
       <defs>
         <marker id="arrow-lineage" markerWidth="7" markerHeight="7" refX="7" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#e7e9ee"/></marker>
         <marker id="arrow-text" markerWidth="7" markerHeight="7" refX="7" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#6fb0dc"/></marker>
@@ -39,6 +46,7 @@
         <rect class="axis-background" x="0" y="0" height="30"/>
       </g>
     </svg>
+    <span id="diagramKeys" class="sr-only">Use the arrow keys to move between entries. Press Enter or Space for details. Press Escape to return.</span>
     <div id="nodeInfo" class="hidden" aria-live="polite">
       <div class="detail-header">
         <h2 id="nodeInfoTitle"></h2>
@@ -82,6 +90,7 @@
   <p><span class="selected-key">Cyan: selected</span> · <span class="related-key">Gold: related</span></p>
   <p>Arrows run from the first box to the second on continuity and text links. A text link can show translation, inclusion, collection, or scriptural authority. For inclusion, the details say which text contains the other.</p>
   <p>Select a box to highlight its connections. On a touchscreen, tap the box and then tap “Entry details” to read the notes and sources. Select an empty area to clear the selection.</p>
+  <p>Use Overview to see the full timeline. Reset view returns to the opening scale. Use the arrow keys to move between entries. Press Enter or Space for details and Escape to return.</p>
 </template>
 
 <template id="help-about">
@@ -92,11 +101,12 @@
 </template>
 
 <template id="help-sources">
-  <p>Each connection links to its reference in the selected box’s details. References explain the relationship; they do not make uncertain dates exact.</p>
+  <p>The details show sources for the entry first. Each connection has its own references. Some dates are estimates.</p>
   <p>Some sources require a subscription. This diagram is a broad overview, not a complete history of every tradition.</p>
 </template>
 
-<script src="history.js?v=2"></script>
-<script src="script.js?v=37"></script>
+<script src="history.js?v=3"></script>
+<script src="routing.js?v=1"></script>
+<script src="script.js?v=38"></script>
 </body>
 </html>

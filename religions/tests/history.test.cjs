@@ -40,9 +40,16 @@ test('Every connection has a specific explanation and a source', () => {
   }
 });
 
-test('Every entry has a citation or a connection with a citation', () => {
-  const connected = new Set(edges.flatMap(item => [item.source, item.target]));
-  for (const node of nodes) assert.ok(node.sources?.length || connected.has(node.id), node.id);
+test('Every entry cites its own sources independently of the connection notes', () => {
+  for (const node of nodes) {
+    assert.ok(node.sources?.length, node.id);
+    assert.equal(new Set(node.sources).size, node.sources.length, node.id);
+  }
+  const iskcon = byId.get('iskcon');
+  assert.equal(iskcon.year, 1966);
+  assert.match(iskcon.dateBasis, /1965.*July 1966/);
+  assert.ok(iskcon.sources.some(id => references[id][1] === 'https://iskcon.org/history/'));
+  assert.ok(edge('vaishnava', 'iskcon').sources.includes('hindu'));
 });
 
 test('Short dates preserve uncertainty and distinguish milestones', () => {
@@ -114,7 +121,10 @@ test('All relationship types stay enabled and the required scripts load in order
   }
   assert.doesNotMatch(script, /relationshipFilters|connection-muted/);
   assert.doesNotMatch(html, /connection-options/);
-  assert.ok(html.indexOf('src="history.js') < html.indexOf('src="script.js'));
+  for (const file of ['history.js', 'routing.js']) {
+    const position = html.indexOf('src="' + file);
+    assert.ok(position >= 0 && position < html.indexOf('src="script.js'));
+  }
 });
 
 test('All branches stay available without a branch selector', () => {

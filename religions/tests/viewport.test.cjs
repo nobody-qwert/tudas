@@ -10,7 +10,7 @@ const { getFitScale, constrainView } = vm.runInNewContext(`${helpers};({getFitSc
 const bounds = { x: -80, y: -10, width: 9600, height: 7600 };
 const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 0.000001, `${actual} != ${expected}`);
 
-test('The opening scale fits the whole diagram on desktop and mobile', () => {
+test('Overview fits the whole diagram on desktop and mobile', () => {
   for (const size of [{ width: 1900, height: 860 }, { width: 390, height: 600 }, { width: 320, height: 400 }]) {
     const scale = getFitScale(bounds, size);
     const tx = size.width / 2 - (bounds.x + bounds.width / 2) * scale;

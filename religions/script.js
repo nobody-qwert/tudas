@@ -191,7 +191,7 @@ reviseEdge('protbible','rastafari',{source:'baptist',label:'Afro-Jamaican Christ
 const references = applyTimelineHistory(nodes, edges);
 const groups = ["Ancient & oral", "Iranian", "Israelite & Jewish", "Christian", "Islam & Druze", "Bábí & Bahá’í", "South Asian", "East & Southeast Asia", "Other / modern"];
 // Larger cards keep names readable across several centuries at once.
-const rowGap=108, nodeW=480, nodeH=84, groupGap=108;
+const rowGap=156, nodeW=480, nodeH=84, groupGap=96;
 const minYear=-3500, maxYear=2026, worldW=9200, left=180, right=120;
 // The data uses signed historical years. Consecutive years on the scale
 // include 1 BCE (index 0) and 1 CE (index 1).
@@ -211,7 +211,7 @@ groups.forEach(group=>{
       if(preferred-distance>=0)candidates.push(preferred-distance);
     }
     const x=xFor(node.year);
-    const row=candidates.find(candidate=>(occupiedRows.get(candidate)||[]).every(otherX=>Math.abs(otherX-x)>=nodeW+18));
+    const row=candidates.find(candidate=>(occupiedRows.get(candidate)||[]).every(otherX=>Math.abs(otherX-x)>=nodeW+64));
     layoutRows.set(node.id,row);
     if(!occupiedRows.has(row))occupiedRows.set(row,[]);
     occupiedRows.get(row).push(x);
@@ -248,6 +248,9 @@ const helpTitle = document.getElementById('helpTitle');
 const closeHelpButton = document.getElementById('closeHelp');
 let helpTrigger=null;
 const search = document.getElementById('search');
+const searchResults=document.getElementById('searchResults');
+const clearSearch=document.getElementById('clearSearch');
+const viewControls=document.getElementById('viewControls');
 const mobileView=window.matchMedia('(hover: none) and (pointer: coarse)');
 const landscapeView=window.matchMedia('(orientation: landscape)');
 const worldH=nextGroupY+40;
@@ -395,32 +398,6 @@ function updateBranchLabels(size){
     label.guide.setAttribute('d',`M${width-3},${label.center} L${width-1},${label.target} H${width}`);
   });
 }
-function edgePath(a,b,index) {
-  const ac={x:xFor(a.year),y:yFor(a)+nodeH/2};
-  const bc={x:xFor(b.year),y:yFor(b)+nodeH/2};
-  const deltaX=bc.x-ac.x, deltaY=bc.y-ac.y;
-  const facingGap=Math.abs(deltaX)-nodeW;
-  // Switch to the outer side when facing ports would make a near-vertical line.
-  const nearVertical=Math.abs(deltaY)>nodeH&&facingGap<Math.max(64,Math.min(nodeW*.5,Math.abs(deltaY)*.55));
-  const horizontal=facingGap>=8&&!nearVertical;
-  const variation=((index%7)-3)*5;
-
-  if(horizontal){
-    const direction=deltaX>=0?1:-1;
-    const start={x:ac.x+direction*nodeW/2,y:ac.y};
-    const end={x:bc.x-direction*nodeW/2,y:bc.y};
-    const distance=Math.abs(end.x-start.x);
-    const control=Math.max(4,Math.min(360,distance*.42));
-    return `M${start.x},${start.y} C${start.x+direction*control},${start.y+variation} ${end.x-direction*control},${end.y+variation} ${end.x},${end.y}`;
-  }
-
-  const side=deltaX>=0?-1:1;
-  const start={x:ac.x+side*nodeW/2,y:ac.y};
-  const end={x:bc.x+side*nodeW/2,y:bc.y};
-  const excursion=Math.max(48,Math.min(180,48+Math.abs(deltaY)*.18+Math.abs(variation)));
-  const outerX=(side<0?Math.min(start.x,end.x):Math.max(start.x,end.x))+side*excursion;
-  return `M${start.x},${start.y} C${outerX},${start.y} ${outerX},${end.y} ${end.x},${end.y}`;
-}
 function isDirected(e){
   return e.type==='lineage'||e.type==='text';
 }
@@ -442,27 +419,74 @@ function connectionTitle(e){
   return `${a.name} — ${relationKind(e,true)} — ${b.name}${e.label?' — '+e.label:''}`;
 }
 function renderEdges() {
+  const cards=nodes.map(n=>({id:n.id,x:xFor(n.year),y:yFor(n)}));
+  const paths=routeTimelineEdges(cards,edges,nodeW,nodeH,rowGap);
   edges.forEach((e,i)=>{
-    const a=map.get(e.source),b=map.get(e.target); if(!a||!b)return;
     const marker=isDirected(e)?`url(#arrow-${e.type})`:'none';
-    const p=addSVG('path',{d:edgePath(a,b,i),class:`edge ${e.type}`,'marker-end':marker,'data-type':e.type,'data-i':i,'data-source':e.source,'data-target':e.target},edgesG);
+    const p=addSVG('path',{d:paths[i],class:`edge ${e.type}`,'marker-end':marker,'data-type':e.type,'data-i':i,'data-source':e.source,'data-target':e.target},edgesG);
     const title=addSVG('title',{},p); title.textContent=connectionTitle(e);
   });
 }
 function renderNodes() {
   nodes.forEach(n=>{
-    const g=addSVG('g',{class:`node ${n.type}`,transform:`translate(${xFor(n.year)-nodeW/2},${yFor(n)})`,tabindex:'0',role:'button','aria-label':`${n.name}, ${n.date}`,'data-id':n.id},nodesG);
+    const g=addSVG('g',{class:`node ${n.type}`,transform:`translate(${xFor(n.year)-nodeW/2},${yFor(n)})`,tabindex:'-1',role:'button','aria-label':`${n.name}, ${n.date}`,'data-id':n.id},nodesG);
     addSVG('rect',{x:0,y:0,width:nodeW,height:nodeH,rx:10,ry:10},g);
     addSVG('rect',{x:-3,y:-3,width:nodeW+6,height:nodeH+6,rx:13,ry:13,class:'selection-ring','aria-hidden':'true'},g);
     const t=addSVG('text',{x:14,y:34},g);
-    fitLabel(t,n.name,nodeW-40);
+    t.textContent=n.name;
+    if(t.getComputedTextLength()>nodeW-28){
+      t.setAttribute('lengthAdjust','spacingAndGlyphs');
+      t.setAttribute('textLength',nodeW-28);
+    }
     const d=addSVG('text',{x:14,y:64,class:'date'},g);
     fitLabel(d,n.shortDate||n.date,nodeW-40);
     const title=addSVG('title',{},g); title.textContent=n.name+' — '+n.date;
     // Pointer taps select on release. Keep click support for assistive tools.
-    g.addEventListener('click',event=>{if(event.detail===0)selectNode(n.id);});
-    g.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();selectNode(n.id);}});
+    g.addEventListener('click',event=>{if(event.detail===0)openNode(n.id);});
+    g.addEventListener('focus',()=>{
+      if(!activePointers.size&&g.matches(':focus-visible'))revealCard(n);
+    });
+    g.addEventListener('keydown',event=>navigateCard(event,n));
   });
+}
+// Use one tab stop for the diagram. Arrow keys move in screen directions.
+function setCardTabStop(id){
+  nodesG.querySelector('[tabindex="0"]')?.setAttribute('tabindex','-1');
+  const card=nodesG.querySelector(`[data-id="${id}"]`);
+  card.setAttribute('tabindex','0');
+  return card;
+}
+function navigateCard(event,node){
+  if(event.altKey||event.metaKey||event.ctrlKey)return;
+  if(event.key==='Enter'||event.key===' '){
+    event.preventDefault();
+    openNode(node.id);
+    return;
+  }
+  const direction={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[event.key];
+  if(!direction)return;
+  event.preventDefault();
+  const [dx,dy]=direction;
+  let best=null, distance=Infinity;
+  for(const other of nodes){
+    const x=xFor(other.year)-xFor(node.year), y=yFor(other)-yFor(node);
+    const forward=x*dx+y*dy;
+    if(forward<=0)continue;
+    const sideways=Math.abs(x*dy-y*dx);
+    const score=forward+sideways*2;
+    if(score<distance){distance=score;best=other;}
+  }
+  if(best)setCardTabStop(best.id).focus({preventScroll:true});
+}
+function revealCard(node){
+  if(listView.classList.contains('active'))return;
+  const r=svg.getBoundingClientRect(), panel=nodeInfo.getBoundingClientRect();
+  const x=r.left+tx+(xFor(node.year)-nodeW/2)*scale, y=r.top+ty+yFor(node)*scale;
+  const bottom=y+nodeH*scale;
+  if(scale<.5||x<r.left+6||x+nodeW*scale>r.right-6||y<r.top+36||bottom>r.bottom-6||
+    (panel.height&&x<panel.right&&bottom>panel.top)){
+    fitCard(node);
+  }
 }
 function fitLabel(element,label,width){
   element.textContent=label;
@@ -574,6 +598,7 @@ function renderNodeInfo(n) {
   nodeInfoContent.innerHTML=`<p class="detail-date">${esc(n.date)}</p>
     <p class="detail-desc">${esc(n.desc)}</p>
     ${n.dateBasis?`<p class="date-basis">${esc(n.dateBasis)}</p>`:''}
+    <h3 class="entry-sources">Entry sources</h3>
     ${referenceLinks(n.sources)}
     <section class="relations" aria-label="Connections">
       <h3>Connections (${visible.length})</h3>
@@ -608,14 +633,17 @@ function selectNode(id, openDetails=false) {
   closeHelp();
   selectedId=id;
   touchDetailsOpen=openDetails;
-  syncDetailVisibility();
-  updateFilters();
+  searchResults.hidden=true;
+  setCardTabStop(id);
+  applySelectionFocus();
+  if(syncDetailVisibility())renderNodeInfo(n);
+  if(!openDetails)revealCard(n);
   nodeInfoContent.scrollTop=0;
 }
-const viewPadding=16, maximumScale=2.2;
+const viewPadding=16, maximumScale=2.2, axisHeight=30;
 function getFitScale(bounds,size){
   return Math.min(maximumScale,Math.max(1,size.width-2*viewPadding)/bounds.width,
-    Math.max(1,size.height-2*viewPadding)/bounds.height);
+    Math.max(1,size.height-axisHeight-2*viewPadding)/bounds.height);
 }
 function constrainView(view,bounds,size){
   const scale=Math.min(maximumScale,Math.max(getFitScale(bounds,size),view.scale));
@@ -656,32 +684,77 @@ function fitAll(){
   if(!timelineBounds||!r.width||!r.height)return;
   scale=getFitScale(timelineBounds,r);
   tx=r.width/2-(timelineBounds.x+timelineBounds.width/2)*scale;
-  ty=r.height/2-(timelineBounds.y+timelineBounds.height/2)*scale;
+  ty=(r.height+axisHeight)/2-(timelineBounds.y+timelineBounds.height/2)*scale;
   applyTransform();
 }
-function matchingNodes(){
-  const q=search.value.trim().toLowerCase();
-  return nodes.filter(n=>!q||`${n.name} ${n.desc} ${n.date} ${n.group}`.toLowerCase().includes(q));
+// Start near the change of era. At the full overview scale only groups are legible.
+const openingCard=nodes.filter(n=>n.year>0).sort((a,b)=>a.year-b.year)[0];
+function resetView(){
+  closeHelp();
+  clearSelection();
+  search.value='';
+  updateFilters();
+  setCardTabStop(openingCard.id);
+  const r=viewSize();
+  scale=Math.min(.64,(r.width-2*viewPadding)/nodeW);
+  tx=r.width/2-xFor(openingCard.year)*scale;
+  ty=(r.height+axisHeight)/2-(yFor(openingCard)+nodeH/2)*scale;
+  applyTransform();
 }
-function fitNodes(items, reserveDetails=false){
-  if(!items.length||listView.classList.contains('active'))return;
-  const r=svg.getBoundingClientRect();
-  const width=r.width;
-  const height=Math.max(100,Math.min(viewSize(r).height,r.height-(reserveDetails?nodeInfo.getBoundingClientRect().height+24:0)));
-  const minX=Math.min(...items.map(n=>xFor(n.year)-nodeW/2))-45;
-  const maxX=Math.max(...items.map(n=>xFor(n.year)+nodeW/2))+45;
-  const minY=Math.min(...items.map(yFor))-45;
-  const maxY=Math.max(...items.map(n=>yFor(n)+nodeH))+45;
-  scale=Math.min(1.25,(width-24)/(maxX-minX),(height-24)/(maxY-minY));
-  tx=width/2-(minX+maxX)/2*scale;
-  ty=height/2-(minY+maxY)/2*scale;
+function zoomCenter(factor){
+  const size=viewSize(), x=size.width/2, y=size.height/2;
+  const next=boundedScale(scale*factor);
+  tx=x-(x-tx)*next/scale;
+  ty=y-(y-ty)*next/scale;
+  scale=next;
+  applyTransform();
+}
+// Preserve the spelling on the card. Only the search index uses simplified text.
+function searchKey(value){
+  return value.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'')
+    .replace(/[’‘'ʻʼʿʾ`]/g,'').replace(/đ/g,'d').replace(/\s+/g,' ').trim();
+}
+const aliases={
+  shaiva:'Shaivism', shakta:'Shaktism', vaishnava:'Vaishnavism',
+  sramana:'Shramana movements', shinto:'Shintoism', quran:'Koran'
+};
+const searchIndex=nodes.map(node=>({
+  node, original:node.name.toLowerCase().normalize(),
+  names:[node.name,aliases[node.id]].filter(Boolean).map(searchKey),
+  notes:searchKey([node.desc,node.date,node.shortDate,node.group].join(' '))
+}));
+function matchingNodes(value){
+  const q=searchKey(value);
+  if(!q)return nodes;
+  const original=value.trim().toLowerCase().normalize();
+  const ranked=[[],[],[],[],[]];
+  for(const entry of searchIndex){
+    const {node,names,notes}=entry;
+    if(entry.original===original)ranked[0].push(node);
+    else if(names.includes(q))ranked[1].push(node);
+    else if(names.some(name=>name.startsWith(q)))ranked[2].push(node);
+    else if(names.some(name=>name.includes(q)))ranked[3].push(node);
+    else if(notes.includes(q))ranked[4].push(node);
+  }
+  return ranked.flat();
+}
+function fitCard(node){
+  const r=svg.getBoundingClientRect(), panel=nodeInfo.getBoundingClientRect();
+  // Choose the larger usable area above or beside the details.
+  const above=panel.height?panel.top-r.top:r.height;
+  const beside=panel.height?panel.right-r.left:0;
+  const fit=(w,h)=>Math.min(1,(w-24)/nodeW,(h-axisHeight-24)/nodeH);
+  const topScale=fit(r.width,above), sideScale=fit(r.width-beside,r.height);
+  const right=sideScale>topScale;
+  scale=Math.max(topScale,sideScale);
+  tx=(r.width+(right?beside:0))/2-xFor(node.year)*scale;
+  ty=((right?r.height:above)+axisHeight)/2-(yFor(node)+nodeH/2)*scale;
   applyTransform();
 }
 function openNode(id){
   setListView(false);
-  document.getElementById('searchResults').hidden=true;
   selectNode(id,true);
-  fitNodes([map.get(id)],true);
+  fitCard(map.get(id));
   diagramArea.scrollIntoView({block:'nearest'});
   closeInfo.focus({preventScroll:true});
 }
@@ -759,7 +832,7 @@ function endPointer(e){
     dragging=false; svg.classList.remove('dragging');
   }
   if(tap?.nodeId)selectNode(tap.nodeId);
-  else if(tap?.clear){closeHelp();clearSelection();updateFilters();}
+  else if(tap?.clear){closeHelp();clearSelection();}
 }
 svg.addEventListener('pointerup',endPointer);
 svg.addEventListener('pointercancel',endPointer);
@@ -772,57 +845,73 @@ svg.addEventListener('wheel',e=>{
   const newScale=boundedScale(scale*factor,r);
   tx=mx-beforeX*newScale; ty=my-beforeY*newScale; scale=newScale; applyTransform();
 },{passive:false});
-function updateFilters(){
-  const q=search.value.trim().toLowerCase();
+function updateFilters(event){
+  const matches=matchingNodes(search.value), ids=new Set(matches.map(n=>n.id));
+  clearSearch.hidden=!search.value;
   document.querySelectorAll('.node').forEach(el=>{
-    const n=map.get(el.dataset.id);
-    const text=(n.name+' '+n.desc+' '+n.date+' '+n.group).toLowerCase();
-    const match=!q||text.includes(q);
-    el.classList.toggle('dim',!match);
+    el.classList.toggle('dim',!ids.has(el.dataset.id));
   });
-  if(selectedId)applySelectionFocus();
-  if(selectedId&&!nodeInfo.classList.contains('hidden'))renderNodeInfo(map.get(selectedId));
-  renderSelectedEdgeOverlay();
-  const matches=matchingNodes(), ids=new Set(matches.map(n=>n.id));
   document.querySelectorAll('#listBody tr').forEach(row=>{row.hidden=!ids.has(row.dataset.id);});
   document.getElementById('listEmpty').hidden=matches.length>0;
-  const results=document.getElementById('searchResults');
-  results.hidden=!q||document.activeElement!==search;
-  results.replaceChildren();
-  if(q){
-    const count=document.createElement('p');
-    count.textContent=matches.length?`${matches.length} results. Select a name to open it.`:'No results. Try another keyword.';
-    results.appendChild(count);
-    matches.forEach(n=>{
-      const button=document.createElement('button');
-      button.type='button'; button.className='search-result';
-      button.innerHTML=`<strong>${esc(n.name)}</strong><span>${esc(n.group)} · ${esc(n.date)}</span>`;
-      button.addEventListener('click',()=>openNode(n.id));
-      results.appendChild(button);
-    });
-  }
+  searchResults.replaceChildren();
+  searchResults.hidden=event?.target!==search||!searchKey(search.value);
+  if(searchResults.hidden)return;
+  const count=document.createElement('p');
+  count.textContent=matches.length?`${matches.length} ${matches.length===1?'result':'results'}. Select a name to open it.`:'No results. Try another keyword.';
+  searchResults.appendChild(count);
+  matches.forEach(n=>{
+    const button=document.createElement('button');
+    button.type='button'; button.className='search-result';
+    button.innerHTML=`<strong>${esc(n.name)}</strong><span>${esc(n.group)} · ${esc(n.date)}</span>`;
+    button.addEventListener('click',()=>openNode(n.id));
+    searchResults.appendChild(button);
+  });
+  searchResults.scrollTop=0;
 }
 search.addEventListener('input',updateFilters);
 search.addEventListener('focus',updateFilters);
+search.addEventListener('click',event=>{if(searchResults.hidden)updateFilters(event);});
+clearSearch.addEventListener('click',()=>{
+  search.value='';
+  updateFilters();
+  search.focus();
+});
 search.addEventListener('keydown',e=>{
+  if(e.isComposing||!searchKey(search.value))return;
   if(e.key==='Enter'){
-    const first=matchingNodes()[0]; if(first){e.preventDefault();openNode(first.id);}
+    const first=matchingNodes(search.value)[0]; if(first){e.preventDefault();openNode(first.id);}
   }
   if(e.key==='ArrowDown'){
-    const first=document.querySelector('#searchResults button');
+    if(searchResults.hidden)updateFilters(e);
+    const first=searchResults.querySelector('button');
     if(first){e.preventDefault();first.focus();}
   }
 });
-document.addEventListener('click',e=>{
-  if(!e.target.closest('.search-control'))document.getElementById('searchResults').hidden=true;
+searchResults.addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+    e.preventDefault();
+    const next=e.key==='ArrowDown'?e.target.nextElementSibling:e.target.previousElementSibling;
+    if(next?.matches('button'))next.focus();
+    else if(e.key==='ArrowUp')search.focus();
+  }
 });
+function dismissResults(e){
+  if(!e.target.closest('.search-control'))searchResults.hidden=true;
+}
+document.addEventListener('click',dismissResults);
+document.addEventListener('focusin',dismissResults);
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){
+    if(!searchResults.hidden){
+      e.preventDefault();
+      search.focus();
+      searchResults.hidden=true;
+      return;
+    }
     if(!helpPanel.hidden){e.preventDefault();closeHelp(true);return;}
+    if(e.target===search)return;
     const hadSelection=selectedId;
-    document.getElementById('searchResults').hidden=true;
-    clearSelection();updateFilters();
-    document.getElementById('searchResults').hidden=true;
+    clearSelection();
     if(hadSelection)document.querySelector(`.node[data-id="${hadSelection}"]`)?.focus({preventScroll:true});
   }
 });
@@ -834,6 +923,7 @@ document.querySelectorAll('[data-help]').forEach(button=>{
 closeHelpButton.addEventListener('click',()=>closeHelp(true));
 showDetails.addEventListener('click',()=>{
   selectNode(selectedId,true);
+  revealCard(map.get(selectedId));
   closeInfo.focus({preventScroll:true});
 });
 closeInfo.addEventListener('click',()=>{
@@ -844,7 +934,7 @@ closeInfo.addEventListener('click',()=>{
     return;
   }
   const previous=selectedId;
-  clearSelection();updateFilters();
+  clearSelection();
   document.querySelector(`.node[data-id="${previous}"]`)?.focus({preventScroll:true});
 });
 nodeInfoContent.addEventListener('click',e=>{
@@ -853,12 +943,22 @@ nodeInfoContent.addEventListener('click',e=>{
 });
 function setListView(on){
   closeHelp();
+  searchResults.hidden=true;
+  viewControls.hidden=on;
   listView.classList.toggle('active',on);
   diagramArea.style.display=on?'none':'block';
   toggleList.textContent=on?'Diagram view':'List view';
   toggleList.setAttribute('aria-pressed',String(on));
 }
 toggleList.addEventListener('click',()=>setListView(!listView.classList.contains('active')));
+document.getElementById('zoomIn').addEventListener('click',()=>zoomCenter(1.4));
+document.getElementById('zoomOut').addEventListener('click',()=>zoomCenter(1/1.4));
+document.getElementById('overview').addEventListener('click',()=>{
+  closeHelp();
+  clearSelection();
+  fitAll();
+});
+document.getElementById('resetView').addEventListener('click',resetView);
 const tbody=document.getElementById('listBody');
 nodes.slice().sort((a,b)=>a.year-b.year||(a.month??0)-(b.month??0)).forEach(n=>{
   const tr=document.createElement('tr');
@@ -871,15 +971,14 @@ renderGrid();renderEdges();renderNodes();
 // Include cards and curved links that extend past the time grid. Keep these
 // bounds stable when a selection or filter changes.
 timelineBounds=viewport.getBBox();
-updateFilters();
-requestAnimationFrame(fitAll);
+resetView();
 function resizeView(){
   const size=viewSize();
   if(!size.width||!size.height)return;
   if(previousViewSize&&size.width===previousViewSize.width&&size.height===previousViewSize.height)return;
   const wasOverview=previousViewSize&&Math.abs(scale-getFitScale(timelineBounds,previousViewSize))<0.000001&&
     Math.abs(tx+(timelineBounds.x+timelineBounds.width/2)*scale-previousViewSize.width/2)<0.01&&
-    Math.abs(ty+(timelineBounds.y+timelineBounds.height/2)*scale-previousViewSize.height/2)<0.01;
+    Math.abs(ty+(timelineBounds.y+timelineBounds.height/2)*scale-(previousViewSize.height+axisHeight)/2)<0.01;
   if(!previousViewSize||wasOverview){
     fitAll();
   }else{
@@ -890,18 +989,15 @@ function resizeView(){
     tx=size.width/2-centerX*scale;
     ty=size.height/2-centerY*scale;
     applyTransform();
+    const focused=document.activeElement.closest('.node');
+    if(focused)revealCard(map.get(focused.dataset.id));
+    else if(selectedId&&!nodeInfo.classList.contains('hidden'))revealCard(map.get(selectedId));
   }
 }
 const viewObserver=new ResizeObserver(resizeView);
 viewObserver.observe(svg);
 viewObserver.observe(nodeInfo);
 function syncMobileMode(){
-  if(mobileView.matches&&landscapeView.matches){
-    const focused=document.activeElement;
-    if(document.querySelector('.controls').contains(focused))focused.blur();
-    if(listView.classList.contains('active'))setListView(false);
-    document.getElementById('searchResults').hidden=true;
-  }
   if(syncDetailVisibility())renderNodeInfo(map.get(selectedId));
   requestAnimationFrame(resizeView);
 }
